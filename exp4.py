@@ -1,15 +1,50 @@
+from collections import deque
 
-def hanoi(n, source, auxiliary, destination):
-    if n == 1:
-        print("Move disk 1 from", source, "to", destination)
-        return
+def hanoi_bfs(n):
+    start = (tuple(range(n, 0, -1)), (), ())
+    goal = ((), (), tuple(range(n, 0, -1)))
 
-    hanoi(n-1, source, destination, auxiliary)
+    queue = deque([(start, [])])
+    visited = {start}
 
-    print("Move disk", n, "from", source, "to", destination)
+    while queue:
+        state, path = queue.popleft()
 
-    hanoi(n-1, auxiliary, source, destination)
+        if state == goal:
+            for move in path:
+                print(move)
+            print("Total moves:", len(path))
+            return
+
+        for i in range(3):
+            if not state[i]:
+                continue
+
+            disk = state[i][-1]
+
+            for j in range(3):
+                if i == j:
+                    continue
+
+                if not state[j] or state[j][-1] > disk:
+                    new_state = [list(rod) for rod in state]
+
+                    new_state[i].pop()
+                    new_state[j].append(disk)
+
+                    new_state = tuple(tuple(rod) for rod in new_state)
+
+                    if new_state not in visited:
+                        visited.add(new_state)
+
+                        new_path = path + [
+                            f"Move disk {disk} from ABC"[0:0]
+                        ]
+                        new_path = path + [
+                            f"Move disk {disk} from {'ABC'[i]} to {'ABC'[j]}"
+                        ]
+
+                        queue.append((new_state, new_path))
 
 
-n = 3
-hanoi(n, 'A', 'B', 'C')
+hanoi_bfs(3)
